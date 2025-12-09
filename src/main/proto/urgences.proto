@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package tn.rnu.enicarthage.urgences;
+
+option java_package = "tn.rnu.enicarthage.urgences";
+option java_multiple_files = true;
+
+// Service de gestion des urgences
+service UrgenceService {
+  rpc SignalerUrgence (UrgenceRequest) returns (UrgenceResponse);
+  rpc SuivreUrgence (SuiviRequest) returns (stream SuiviResponse);
+  rpc GetStatistiques (StatistiquesRequest) returns (StatistiquesResponse);
+  rpc HealthCheck (HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+// Types d'urgence
+enum TypeUrgence {
+  ACCIDENT = 0;
+  INCENDIE = 1;
+  AMBULANCE = 2;
+  ARRET_CARDIAQUE = 3;
+  MALAISE = 4;
+}
+
+// Gravité
+enum Gravite {
+  LEGERE = 0;
+  MODEREE = 1;
+  GRAVE = 2;
+  CRITIQUE = 3;
+}
+
+// Statut
+enum Statut {
+  SIGNALEE = 0;
+  EN_COURS = 1;
+  INTERVENTION_EN_ROUTE = 2;
+  SUR_LIEU = 3;
+  TERMINEE = 4;
+  ANNULEE = 5;
+}
+
+// Requête d'urgence
+message UrgenceRequest {
+  string appelant_id = 1;
+  string appelant_nom = 2;
+  string telephone = 3;
+  string localisation = 4;
+  double latitude = 5;
+  double longitude = 6;
+  TypeUrgence type = 7;
+  Gravite gravite = 8;
+  string description = 9;
+}
+
+// Réponse d'urgence
+message UrgenceResponse {
+  string urgence_id = 1;
+  string message = 2;
+  int32 temps_estime_minutes = 3;
+  string numero_suivi = 4;
+  string token_acces = 5;
+}
+
+// Requête de suivi
+message SuiviRequest {
+  string urgence_id = 1;
+  string token = 2;
+}
+
+// Réponse de suivi (streaming)
+message SuiviResponse {
+  string urgence_id = 1;
+  Statut statut = 2;
+  string message = 3;
+  string timestamp = 4;
+  string position = 5;
+  int32 distance_metres = 6;
+  int32 temps_estime_minutes = 7;
+}
+
+// Requête de statistiques
+message StatistiquesRequest {
+  string periode = 1;  // "jour", "semaine", "mois"
+}
+
+// Réponse de statistiques
+message StatistiquesResponse {
+  int32 total_urgences = 1;
+  int32 urgences_traitees = 2;
+  int32 temps_moyen_minutes = 3;
+  map<string, int32> par_type = 4;
+  map<string, int32> par_gravite = 5;
+}
+
+// Health Check
+message HealthCheckRequest {
+  string service = 1;
+}
+
+message HealthCheckResponse {
+  string status = 1;
+  string message = 2;
+  string timestamp = 3;
+}
